@@ -66,7 +66,7 @@ export const CardViewerModal: React.FC<CardViewerModalProps> = ({
         </div>
 
         {/* Content */}
-        <div className="flex max-h-[75vh] flex-col gap-4 overflow-y-auto p-5">
+        <div className="flex max-h-[70dvh] flex-col gap-4 overflow-y-auto p-5">
           {/* English Blessing + Pronunciation */}
           <div className="rounded-2xl bg-white/85 p-4 text-center shadow-sm">
             <p className="font-display text-xl font-bold text-slate-900 sm:text-2xl">
@@ -133,6 +133,7 @@ export const CardViewerModal: React.FC<CardViewerModalProps> = ({
               ) : (
                 <video
                   controls
+                  playsInline
                   src={card.videoUrl}
                   className="max-h-56 w-full rounded-xl bg-black object-contain"
                 />

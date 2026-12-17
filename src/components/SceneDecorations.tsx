@@ -55,7 +55,13 @@ export const SceneDecorations: React.FC<SceneDecorationsProps> = ({
   const [santaBubble, setSantaBubble] = useState<string | null>(null);
   const [snowmanBubble, setSnowmanBubble] = useState<string | null>(null);
   const [giftBubble, setGiftBubble] = useState<string | null>(null);
-  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [dragState, setDragState] = useState<{
+    id: string;
+    startX: number;
+    startY: number;
+    hasMoved: boolean;
+  } | null>(null);
+  const suppressClickRef = React.useRef(false);
 
   const snowflakes = useMemo(
     () =>
@@ -104,27 +110,45 @@ export const SceneDecorations: React.FC<SceneDecorationsProps> = ({
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!draggingId) return;
+    if (!dragState) return;
+    const dist = Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY);
+    if (!dragState.hasMoved && dist < 8) return;
+
+    if (!dragState.hasMoved) {
+      setDragState({ ...dragState, hasMoved: true });
+      suppressClickRef.current = true;
+    }
+
     const rect = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
     onMoveCard(
-      draggingId,
+      dragState.id,
       Math.max(15, Math.min(85, x)),
       Math.max(15, Math.min(78, y)),
     );
   };
 
+  const endDrag = () => {
+    if (dragState?.hasMoved) {
+      window.setTimeout(() => {
+        suppressClickRef.current = false;
+      }, 80);
+    }
+    setDragState(null);
+  };
+
   return (
     <div
-      className={`relative min-h-[780px] w-full overflow-hidden transition-colors duration-1000 ${
+      className={`relative min-h-[100dvh] w-full overflow-hidden pt-16 transition-colors duration-1000 sm:pt-12 ${
         isNight
           ? 'bg-gradient-to-b from-[#060f26] via-[#0d2148] to-[#1c3866]'
           : 'bg-gradient-to-b from-[#65bef2] via-[#a2daf8] to-[#e7f6ff]'
       }`}
       onPointerMove={handlePointerMove}
-      onPointerUp={() => setDraggingId(null)}
-      onPointerLeave={() => setDraggingId(null)}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+      onPointerLeave={endDrag}
     >
       {/* Night Aurora + Stars + Moon + Sleigh / Day Sun + Clouds */}
       {isNight ? (
@@ -473,13 +497,20 @@ export const SceneDecorations: React.FC<SceneDecorationsProps> = ({
           <div
             key={card.id}
             style={{ left: `${card.x}%`, top: `${card.y}%` }}
-            className="animate-sway group absolute z-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer"
+            className="animate-sway group absolute z-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer touch-none"
             onPointerDown={(e) => {
               e.stopPropagation();
-              setDraggingId(card.id);
+              suppressClickRef.current = false;
+              setDragState({
+                id: card.id,
+                startX: e.clientX,
+                startY: e.clientY,
+                hasMoved: false,
+              });
             }}
             onClick={(e) => {
               e.stopPropagation();
+              if (suppressClickRef.current) return;
               onSelectCard(card);
             }}
             title={`${card.englishText} — 點擊查看或按住拖曳`}

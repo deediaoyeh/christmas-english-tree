@@ -33,6 +33,13 @@ type EditorTab = 'text' | 'draw' | 'image' | 'media';
 const BRUSH_COLORS = ['#dc2626', '#16a34a', '#d97706', '#2563eb', '#9333ea', '#1e293b'];
 const STICKERS = ['🎄', '⭐', '❄️', '🎅', '🎁', '🔔', '❤️'];
 
+function pickSupportedMimeType(candidates: string[]): string | undefined {
+  if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) {
+    return undefined;
+  }
+  return candidates.find((type) => MediaRecorder.isTypeSupported(type));
+}
+
 export const CardEditorModal: React.FC<CardEditorModalProps> = ({
   initialCard,
   onSave,
@@ -199,6 +206,11 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
   const handleVideoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > 25 * 1024 * 1024) {
+      setMediaError('影片檔案太大囉（超過 25MB），建議錄製或上傳 20 秒內的短片。');
+      return;
+    }
+    setMediaError(null);
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
@@ -210,16 +222,29 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
 
   const startAudioRecording = async () => {
     setMediaError(null);
+    if (typeof MediaRecorder === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+      setMediaError('此平板瀏覽器不支援直接錄音，請改用「上傳音訊」功能。');
+      return;
+    }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const recorder = new MediaRecorder(stream);
+      const mimeType = pickSupportedMimeType([
+        'audio/mp4',
+        'audio/webm;codecs=opus',
+        'audio/webm',
+        'audio/aac',
+      ]);
+      const recorder = mimeType
+        ? new MediaRecorder(stream, { mimeType })
+        : new MediaRecorder(stream);
       audioChunksRef.current = [];
       recorder.ondataavailable = (ev) => {
         if (ev.data.size > 0) audioChunksRef.current.push(ev.data);
       };
       recorder.onstop = () => {
         stream.getTracks().forEach((t) => t.stop());
-        const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+        const actualType = recorder.mimeType || mimeType || 'audio/mp4';
+        const blob = new Blob(audioChunksRef.current, { type: actualType });
         const reader = new FileReader();
         reader.onload = () => {
           if (typeof reader.result === 'string') setAudioDataUrl(reader.result);
@@ -234,7 +259,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
         setAudioSeconds((s) => s + 1);
       }, 1000);
     } catch {
-      setMediaError('無法存取麥克風，請確認瀏覽器權限設定。');
+      setMediaError('無法存取麥克風，請確認平板瀏覽器的麥克風權限設定。');
     }
   };
 
@@ -249,9 +274,13 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
 
   const startVideoRecording = async () => {
     setMediaError(null);
+    if (typeof MediaRecorder === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+      setMediaError('此平板瀏覽器不支援直接錄影，請改用「上傳影片檔」或貼上影片網址。');
+      return;
+    }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'user', width: 480, height: 360 },
+        video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 360 } },
         audio: true,
       });
       videoStreamRef.current = stream;
@@ -259,7 +288,14 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
         videoPreviewRef.current.srcObject = stream;
         videoPreviewRef.current.play().catch(() => {});
       }
-      const recorder = new MediaRecorder(stream);
+      const mimeType = pickSupportedMimeType([
+        'video/mp4',
+        'video/webm;codecs=vp8,opus',
+        'video/webm',
+      ]);
+      const options: MediaRecorderOptions = { videoBitsPerSecond: 800000 };
+      if (mimeType) options.mimeType = mimeType;
+      const recorder = new MediaRecorder(stream, options);
       videoChunksRef.current = [];
       recorder.ondataavailable = (ev) => {
         if (ev.data.size > 0) videoChunksRef.current.push(ev.data);
@@ -267,7 +303,8 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
       recorder.onstop = () => {
         stream.getTracks().forEach((t) => t.stop());
         videoStreamRef.current = null;
-        const blob = new Blob(videoChunksRef.current, { type: 'video/webm' });
+        const actualType = recorder.mimeType || mimeType || 'video/mp4';
+        const blob = new Blob(videoChunksRef.current, { type: actualType });
         const reader = new FileReader();
         reader.onload = () => {
           if (typeof reader.result === 'string') setVideoUrl(reader.result);
@@ -308,8 +345,8 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-3 backdrop-blur-sm">
-      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-2 backdrop-blur-sm sm:p-3">
+      <div className="flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between bg-gradient-to-r from-rose-600 to-emerald-700 px-5 py-3.5 text-white">
           <div className="flex items-center gap-2">
@@ -474,7 +511,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                     value={author}
                     onChange={(e) => setAuthor(e.target.value)}
                     placeholder="例如：Amy, 小明"
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-rose-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-base focus:border-rose-500 focus:outline-none sm:text-sm"
                   />
                 </div>
 
@@ -497,7 +534,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                     value={englishText}
                     onChange={(e) => setEnglishText(e.target.value)}
                     placeholder="Write your Christmas blessing in English..."
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:border-rose-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-base font-semibold focus:border-rose-500 focus:outline-none sm:text-sm"
                   />
                 </div>
 
@@ -510,7 +547,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                     value={chineseNote}
                     onChange={(e) => setChineseNote(e.target.value)}
                     placeholder="寫下中文意思或給大家的悄悄話"
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-rose-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-base focus:border-rose-500 focus:outline-none sm:text-sm"
                   />
                 </div>
 
@@ -618,6 +655,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                   onPointerDown={startDraw}
                   onPointerMove={drawMove}
                   onPointerUp={endDraw}
+                  onPointerCancel={endDraw}
                   onPointerLeave={endDraw}
                   className="w-full touch-none rounded-2xl border-2 border-dashed border-slate-300 bg-white shadow-inner"
                 />
@@ -636,7 +674,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                     value={imageUrl.startsWith('data:') ? '' : imageUrl}
                     onChange={(e) => setImageUrl(e.target.value)}
                     placeholder="https://example.com/christmas-picture.jpg"
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-base focus:border-sky-500 focus:outline-none sm:text-sm"
                   />
                 </div>
 
@@ -789,12 +827,13 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                     value={videoUrl.startsWith('data:') ? '' : videoUrl}
                     onChange={(e) => setVideoUrl(e.target.value)}
                     placeholder="或貼上 MP4 / YouTube 影片網址..."
-                    className="mt-2.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
+                    className="mt-2.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-base focus:border-indigo-500 focus:outline-none sm:text-xs"
                   />
 
                   {isRecordingVideo && (
                     <video
                       ref={videoPreviewRef}
+                      autoPlay
                       muted
                       playsInline
                       className="mt-2 max-h-40 w-full rounded-xl bg-black object-contain"
@@ -804,6 +843,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                   {!isRecordingVideo && videoUrl && (
                     <video
                       controls
+                      playsInline
                       src={videoUrl}
                       className="mt-2 max-h-44 w-full rounded-xl bg-black object-contain"
                     />
