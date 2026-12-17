@@ -9,6 +9,8 @@ import {
   Sparkles,
   Lock,
   Unlock,
+  Music,
+  VolumeX,
 } from 'lucide-react';
 import { CardData, DayNightMode } from './types';
 import {
@@ -18,6 +20,7 @@ import {
   replaceAllCards,
   saveCard,
 } from './utils/storage';
+import { christmasMusic } from './utils/music';
 import { SceneDecorations } from './components/SceneDecorations';
 import { CardEditorModal } from './components/CardEditorModal';
 import { CardViewerModal } from './components/CardViewerModal';
@@ -42,6 +45,13 @@ export default function App() {
     () => sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true',
   );
   const [adminLoginOpen, setAdminLoginOpen] = useState(false);
+  const [musicPlaying, setMusicPlaying] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      christmasMusic.stop();
+    };
+  }, []);
 
   useEffect(() => {
     loadCards().then(setCards);
@@ -156,6 +166,29 @@ export default function App() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {/* Christmas Music Toggle */}
+          <button
+            onClick={() => setMusicPlaying(christmasMusic.toggle())}
+            className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${
+              musicPlaying
+                ? 'bg-emerald-500 text-white shadow'
+                : 'bg-white/15 text-white hover:bg-white/25'
+            }`}
+            title={musicPlaying ? '關閉聖誕背景音樂' : '播放聖誕背景音樂'}
+          >
+            {musicPlaying ? (
+              <>
+                <Music className="h-3.5 w-3.5 animate-pulse" />
+                <span>音樂開</span>
+              </>
+            ) : (
+              <>
+                <VolumeX className="h-3.5 w-3.5" />
+                <span>聖誕音樂</span>
+              </>
+            )}
+          </button>
+
           {/* Day / Night Switch */}
           <div className="flex items-center rounded-full bg-white/15 p-1 backdrop-blur">
             <button
