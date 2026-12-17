@@ -1,5 +1,5 @@
-// Gentle Web Audio API Christmas Music Box (Jingle Bells & We Wish You a Merry Christmas)
-// Works 100% offline & on iPadOS Safari without external MP3 dependencies.
+// Gentle Web Audio API Christmas Music Box: "Santa Claus Is Coming to Town" (耶誕老人進城了)
+// Loops continuously, works 100% offline & on iPadOS Safari.
 
 interface NoteStep {
   freq: number;
@@ -8,82 +8,110 @@ interface NoteStep {
 
 const NOTE: Record<string, number> = {
   REST: 0,
-  C4: 261.63,
-  D4: 293.66,
-  E4: 329.63,
-  F4: 349.23,
-  Fs4: 369.99,
-  G4: 392.0,
-  A4: 440.0,
   B4: 493.88,
   C5: 523.25,
   D5: 587.33,
   E5: 659.25,
   F5: 698.46,
   G5: 783.99,
+  A5: 880.0,
+  B5: 987.77,
+  C6: 1046.5,
+  D6: 1174.66,
+  E6: 1318.51,
 };
 
-const MELODY: NoteStep[] = [
-  // Jingle Bells chorus
-  { freq: NOTE.E5, beats: 1 },
-  { freq: NOTE.E5, beats: 1 },
-  { freq: NOTE.E5, beats: 2 },
-  { freq: NOTE.E5, beats: 1 },
-  { freq: NOTE.E5, beats: 1 },
-  { freq: NOTE.E5, beats: 2 },
+const SANTA_COMING_MELODY: NoteStep[] = [
+  // Verse A1: You better watch out, you better not cry...
+  { freq: NOTE.G5, beats: 0.5 },
+  { freq: NOTE.E5, beats: 0.5 },
+  { freq: NOTE.F5, beats: 0.5 },
+  { freq: NOTE.G5, beats: 1.5 },
+  { freq: NOTE.G5, beats: 1 },
+  { freq: NOTE.G5, beats: 0.5 },
+  { freq: NOTE.A5, beats: 0.5 },
+  { freq: NOTE.B5, beats: 0.5 },
+  { freq: NOTE.C6, beats: 1.5 },
+  { freq: NOTE.C6, beats: 1 },
+  { freq: NOTE.E5, beats: 0.5 },
+  { freq: NOTE.F5, beats: 0.5 },
+  { freq: NOTE.G5, beats: 1 },
+  { freq: NOTE.G5, beats: 1 },
+  { freq: NOTE.G5, beats: 0.5 },
+  { freq: NOTE.A5, beats: 0.5 },
+  { freq: NOTE.G5, beats: 0.5 },
+  { freq: NOTE.F5, beats: 0.5 },
+  { freq: NOTE.F5, beats: 2 },
+  // Santa Claus is coming to town
   { freq: NOTE.E5, beats: 1 },
   { freq: NOTE.G5, beats: 1 },
-  { freq: NOTE.C5, beats: 1.5 },
-  { freq: NOTE.D5, beats: 0.5 },
-  { freq: NOTE.E5, beats: 4 },
-  { freq: NOTE.F5, beats: 1 },
-  { freq: NOTE.F5, beats: 1 },
+  { freq: NOTE.C5, beats: 1 },
+  { freq: NOTE.E5, beats: 1 },
+  { freq: NOTE.D5, beats: 1 },
   { freq: NOTE.F5, beats: 1.5 },
-  { freq: NOTE.F5, beats: 0.5 },
+  { freq: NOTE.B4, beats: 0.5 },
+  { freq: NOTE.C5, beats: 3 },
+  { freq: NOTE.REST, beats: 1 },
+
+  // Bridge B: He sees you when you're sleeping...
+  { freq: NOTE.C6, beats: 1 },
+  { freq: NOTE.D6, beats: 1 },
+  { freq: NOTE.C6, beats: 1 },
+  { freq: NOTE.B5, beats: 1 },
+  { freq: NOTE.A5, beats: 2 },
+  { freq: NOTE.A5, beats: 2 },
+  // He knows when you're awake
+  { freq: NOTE.C6, beats: 1 },
+  { freq: NOTE.D6, beats: 1 },
+  { freq: NOTE.C6, beats: 1 },
+  { freq: NOTE.B5, beats: 1 },
+  { freq: NOTE.A5, beats: 2 },
+  { freq: NOTE.G5, beats: 2 },
+  // He knows if you've been bad or good
+  { freq: NOTE.D6, beats: 1 },
+  { freq: NOTE.E6, beats: 1 },
+  { freq: NOTE.D6, beats: 1 },
+  { freq: NOTE.C6, beats: 1 },
+  { freq: NOTE.B5, beats: 1 },
+  { freq: NOTE.A5, beats: 1 },
+  { freq: NOTE.G5, beats: 2 },
+  // So be good for goodness sake!
+  { freq: NOTE.A5, beats: 1 },
+  { freq: NOTE.G5, beats: 1 },
   { freq: NOTE.F5, beats: 1 },
-  { freq: NOTE.E5, beats: 1 },
-  { freq: NOTE.E5, beats: 1 },
-  { freq: NOTE.E5, beats: 0.5 },
-  { freq: NOTE.E5, beats: 0.5 },
-  { freq: NOTE.E5, beats: 1 },
-  { freq: NOTE.D5, beats: 1 },
-  { freq: NOTE.D5, beats: 1 },
   { freq: NOTE.E5, beats: 1 },
   { freq: NOTE.D5, beats: 2 },
   { freq: NOTE.G5, beats: 2 },
-  { freq: NOTE.REST, beats: 1 },
 
-  // We Wish You a Merry Christmas
-  { freq: NOTE.D4, beats: 1 },
-  { freq: NOTE.G4, beats: 1 },
-  { freq: NOTE.G4, beats: 0.5 },
-  { freq: NOTE.A4, beats: 0.5 },
-  { freq: NOTE.G4, beats: 0.5 },
-  { freq: NOTE.Fs4, beats: 0.5 },
-  { freq: NOTE.E4, beats: 1 },
-  { freq: NOTE.E4, beats: 1 },
-  { freq: NOTE.E4, beats: 1 },
-  { freq: NOTE.A4, beats: 1 },
-  { freq: NOTE.A4, beats: 0.5 },
+  // Verse A2: You better watch out...
+  { freq: NOTE.G5, beats: 0.5 },
+  { freq: NOTE.E5, beats: 0.5 },
+  { freq: NOTE.F5, beats: 0.5 },
+  { freq: NOTE.G5, beats: 1.5 },
+  { freq: NOTE.G5, beats: 1 },
+  { freq: NOTE.G5, beats: 0.5 },
+  { freq: NOTE.A5, beats: 0.5 },
+  { freq: NOTE.B5, beats: 0.5 },
+  { freq: NOTE.C6, beats: 1.5 },
+  { freq: NOTE.C6, beats: 1 },
+  { freq: NOTE.E5, beats: 0.5 },
+  { freq: NOTE.F5, beats: 0.5 },
+  { freq: NOTE.G5, beats: 1 },
+  { freq: NOTE.G5, beats: 1 },
+  { freq: NOTE.G5, beats: 0.5 },
+  { freq: NOTE.A5, beats: 0.5 },
+  { freq: NOTE.G5, beats: 0.5 },
+  { freq: NOTE.F5, beats: 0.5 },
+  { freq: NOTE.F5, beats: 2 },
+  // Santa Claus is coming to town!
+  { freq: NOTE.E5, beats: 1 },
+  { freq: NOTE.G5, beats: 1 },
+  { freq: NOTE.C5, beats: 1 },
+  { freq: NOTE.E5, beats: 1 },
+  { freq: NOTE.D5, beats: 1 },
+  { freq: NOTE.F5, beats: 1.5 },
   { freq: NOTE.B4, beats: 0.5 },
-  { freq: NOTE.A4, beats: 0.5 },
-  { freq: NOTE.G4, beats: 0.5 },
-  { freq: NOTE.Fs4, beats: 1 },
-  { freq: NOTE.D4, beats: 1 },
-  { freq: NOTE.D4, beats: 1 },
-  { freq: NOTE.B4, beats: 1 },
-  { freq: NOTE.B4, beats: 0.5 },
-  { freq: NOTE.C5, beats: 0.5 },
-  { freq: NOTE.B4, beats: 0.5 },
-  { freq: NOTE.A4, beats: 0.5 },
-  { freq: NOTE.G4, beats: 1 },
-  { freq: NOTE.E4, beats: 1 },
-  { freq: NOTE.D4, beats: 0.5 },
-  { freq: NOTE.D4, beats: 0.5 },
-  { freq: NOTE.E4, beats: 1 },
-  { freq: NOTE.A4, beats: 1 },
-  { freq: NOTE.Fs4, beats: 1 },
-  { freq: NOTE.G4, beats: 3 },
+  { freq: NOTE.C5, beats: 3 },
   { freq: NOTE.REST, beats: 2 },
 ];
 
@@ -124,11 +152,11 @@ class ChristmasMusicPlayer {
     osc2.frequency.setValueAtTime(freq * 2, now);
 
     gain.gain.setValueAtTime(0.001, now);
-    gain.gain.exponentialRampToValueAtTime(0.075, now + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0008, now + Math.max(0.35, durationSec * 1.1));
+    gain.gain.exponentialRampToValueAtTime(0.065, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + Math.max(0.32, durationSec * 1.1));
 
     const overtoneGain = this.ctx.createGain();
-    overtoneGain.gain.setValueAtTime(0.2, now);
+    overtoneGain.gain.setValueAtTime(0.16, now);
 
     osc1.connect(gain);
     osc2.connect(overtoneGain);
@@ -137,18 +165,18 @@ class ChristmasMusicPlayer {
 
     osc1.start(now);
     osc2.start(now);
-    osc1.stop(now + Math.max(0.4, durationSec * 1.2));
-    osc2.stop(now + Math.max(0.4, durationSec * 1.2));
+    osc1.stop(now + Math.max(0.38, durationSec * 1.2));
+    osc2.stop(now + Math.max(0.38, durationSec * 1.2));
   }
 
   private scheduleNext = () => {
     if (!this.isPlaying) return;
-    const step = MELODY[this.stepIndex];
-    const beatMs = 430;
+    const step = SANTA_COMING_MELODY[this.stepIndex];
+    const beatMs = 400;
     const durationMs = step.beats * beatMs;
 
     this.playChime(step.freq, durationMs / 1000);
-    this.stepIndex = (this.stepIndex + 1) % MELODY.length;
+    this.stepIndex = (this.stepIndex + 1) % SANTA_COMING_MELODY.length;
     this.timerId = window.setTimeout(this.scheduleNext, durationMs);
   };
 
