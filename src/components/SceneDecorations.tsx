@@ -585,27 +585,45 @@ export const SceneDecorations: React.FC<SceneDecorationsProps> = ({
             width="95"
             height="120"
             viewBox="0 0 100 125"
-            className="transition-transform group-hover:scale-105"
+            className="animate-snowman-wobble transition-transform group-hover:scale-105"
           >
             <circle cx="50" cy="92" r="26" fill="#ffffff" stroke="#cbd5e1" strokeWidth="2" />
             <circle cx="50" cy="54" r="19" fill="#ffffff" stroke="#cbd5e1" strokeWidth="2" />
             {/* Buttons */}
             <circle cx="50" cy="84" r="2.5" fill="#1e293b" />
             <circle cx="50" cy="94" r="2.5" fill="#1e293b" />
-            {/* Red Scarf */}
+            {/* Red Scarf + Fluttering Tail */}
             <rect x="33" y="68" width="34" height="8" rx="4" fill="#dc2626" />
-            <path d="M56 72 L66 90 L58 92 L50 74 Z" fill="#dc2626" />
-            {/* Eyes & Carrot Nose */}
-            <circle cx="43" cy="50" r="2.3" fill="#1e293b" />
-            <circle cx="57" cy="50" r="2.3" fill="#1e293b" />
+            <path d="M56 72 L66 90 L58 92 L50 74 Z" fill="#dc2626" className="animate-scarf" />
+            {/* Blinking Eyes & Carrot Nose */}
+            <circle cx="43" cy="50" r="2.3" fill="#1e293b" className="animate-blink" />
+            <circle cx="57" cy="50" r="2.3" fill="#1e293b" className="animate-blink" />
             <polygon points="50,53 66,57 50,59" fill="#f97316" />
             {/* Top Hat */}
             <rect x="30" y="34" width="40" height="5" rx="2" fill="#1e293b" />
             <rect x="36" y="16" width="28" height="19" rx="3" fill="#1e293b" />
             <rect x="36" y="30" width="28" height="4" fill="#dc2626" />
-            {/* Stick Arms */}
-            <line x1="32" y1="78" x2="12" y2="66" stroke="#78350f" strokeWidth="3" strokeLinecap="round" />
-            <line x1="68" y1="78" x2="88" y2="64" stroke="#78350f" strokeWidth="3" strokeLinecap="round" />
+            {/* Waving Stick Arms */}
+            <line
+              x1="32"
+              y1="78"
+              x2="12"
+              y2="66"
+              stroke="#78350f"
+              strokeWidth="3"
+              strokeLinecap="round"
+              className="animate-snowman-arm-left"
+            />
+            <line
+              x1="68"
+              y1="78"
+              x2="88"
+              y2="64"
+              stroke="#78350f"
+              strokeWidth="3"
+              strokeLinecap="round"
+              className="animate-snowman-arm-right"
+            />
           </svg>
         </div>
 
@@ -624,7 +642,7 @@ export const SceneDecorations: React.FC<SceneDecorationsProps> = ({
             width="130"
             height="150"
             viewBox="0 0 130 150"
-            className={`transition-transform group-hover:scale-105 ${
+            className={`animate-santa-bounce transition-transform group-hover:scale-105 ${
               santaWaving ? 'animate-santa-wave' : ''
             }`}
           >
@@ -641,20 +659,22 @@ export const SceneDecorations: React.FC<SceneDecorationsProps> = ({
               fill="#ffffff"
             />
             <ellipse cx="60" cy="66" rx="18" ry="14" fill="#ffffff" />
-            <circle cx="52" cy="52" r="2.6" fill="#1e293b" />
-            <circle cx="68" cy="52" r="2.6" fill="#1e293b" />
+            <circle cx="52" cy="52" r="2.6" fill="#1e293b" className="animate-blink" />
+            <circle cx="68" cy="52" r="2.6" fill="#1e293b" className="animate-blink" />
             <circle cx="60" cy="57" r="4" fill="#ef4444" />
             <path d="M36 44 Q60 10 86 44 Z" fill="#dc2626" />
             <rect x="34" y="40" width="52" height="10" rx="5" fill="#ffffff" />
             <circle cx="88" cy="30" r="7" fill="#ffffff" />
-            <path
-              d="M28 96 Q12 78 20 64"
-              fill="none"
-              stroke="#dc2626"
-              strokeWidth="12"
-              strokeLinecap="round"
-            />
-            <circle cx="20" cy="63" r="6" fill="#ffffff" />
+            <g className="animate-santa-arm">
+              <path
+                d="M28 96 Q12 78 20 64"
+                fill="none"
+                stroke="#dc2626"
+                strokeWidth="12"
+                strokeLinecap="round"
+              />
+              <circle cx="20" cy="63" r="6" fill="#ffffff" />
+            </g>
           </svg>
         </div>
 

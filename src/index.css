@@ -93,6 +93,77 @@ textarea {
   }
 }
 
+@keyframes santaArmWave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-22deg);
+  }
+}
+
+@keyframes santaBounce {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(1.2deg);
+  }
+}
+
+@keyframes snowmanWobble {
+  0%,
+  100% {
+    transform: rotate(-2.5deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(2.5deg) translateY(-3px);
+  }
+}
+
+@keyframes snowmanArmLeft {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(18deg);
+  }
+}
+
+@keyframes snowmanArmRight {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes scarfFlutter {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-10deg);
+  }
+}
+
+@keyframes eyeBlink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
 @keyframes sleighGlide {
   0% {
     transform: translateX(-18vw) translateY(0px);
@@ -150,5 +221,41 @@ textarea {
 
 .animate-star-spin {
   animation: starSpin 18s linear infinite;
+  transform-origin: center;
+}
+
+.animate-santa-bounce {
+  animation: santaBounce 2.6s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.animate-santa-arm {
+  animation: santaArmWave 1.4s ease-in-out infinite;
+  transform-origin: 28px 96px;
+}
+
+.animate-snowman-wobble {
+  animation: snowmanWobble 2.8s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.animate-snowman-arm-left {
+  animation: snowmanArmLeft 1.6s ease-in-out infinite;
+  transform-origin: 32px 78px;
+}
+
+.animate-snowman-arm-right {
+  animation: snowmanArmRight 1.6s ease-in-out infinite;
+  transform-origin: 68px 78px;
+}
+
+.animate-scarf {
+  animation: scarfFlutter 2.2s ease-in-out infinite;
+  transform-origin: 54px 72px;
+}
+
+.animate-blink {
+  animation: eyeBlink 4.2s ease-in-out infinite;
+  transform-box: fill-box;
   transform-origin: center;
 }
