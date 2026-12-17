@@ -1,10 +1,11 @@
 import React from 'react';
-import { X, Volume2, Edit3, Trash2 } from 'lucide-react';
+import { X, Volume2, Edit3, Trash2, Lock } from 'lucide-react';
 import { CardData } from '../types';
 import { speakEnglish } from '../utils/speech';
 
 interface CardViewerModalProps {
   card: CardData;
+  isAdmin: boolean;
   onClose: () => void;
   onEdit: (card: CardData) => void;
   onDelete: (id: string) => void;
@@ -29,6 +30,7 @@ function getYouTubeEmbed(url: string): string | null {
 
 export const CardViewerModal: React.FC<CardViewerModalProps> = ({
   card,
+  isAdmin,
   onClose,
   onEdit,
   onDelete,
@@ -142,22 +144,39 @@ export const CardViewerModal: React.FC<CardViewerModalProps> = ({
           )}
         </div>
 
-        {/* Footer Actions */}
+        {/* Footer Actions (Admin Only) */}
         <div className="flex items-center justify-between border-t border-black/10 bg-white/60 px-5 py-3">
-          <button
-            onClick={() => onDelete(card.id)}
-            className="flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold text-rose-600 transition hover:bg-rose-100"
-          >
-            <Trash2 className="h-4 w-4" />
-            取下卡片
-          </button>
-          <button
-            onClick={() => onEdit(card)}
-            className="flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-1.5 text-xs font-bold text-white transition hover:bg-slate-800"
-          >
-            <Edit3 className="h-4 w-4" />
-            編輯卡片
-          </button>
+          {isAdmin ? (
+            <>
+              <button
+                onClick={() => onDelete(card.id)}
+                className="flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold text-rose-600 transition hover:bg-rose-100"
+              >
+                <Trash2 className="h-4 w-4" />
+                取下卡片
+              </button>
+              <button
+                onClick={() => onEdit(card)}
+                className="flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-1.5 text-xs font-bold text-white transition hover:bg-slate-800"
+              >
+                <Edit3 className="h-4 w-4" />
+                編輯卡片
+              </button>
+            </>
+          ) : (
+            <div className="flex w-full items-center justify-between text-xs font-semibold text-slate-500">
+              <span className="flex items-center gap-1">
+                <Lock className="h-3.5 w-3.5" />
+                僅管理者可編輯或取下卡片
+              </span>
+              <button
+                onClick={onClose}
+                className="rounded-xl bg-slate-900/10 px-3 py-1 font-bold text-slate-700 hover:bg-slate-900/20"
+              >
+                關閉
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>
