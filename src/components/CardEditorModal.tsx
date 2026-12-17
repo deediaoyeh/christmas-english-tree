@@ -347,7 +347,7 @@ export const CardEditorModal: React.FC<CardEditorModalProps> = ({
                       className="mb-1 h-14 w-14 rounded-lg object-cover"
                     />
                   )}
-                  <p className="line-clamp-3 px-2 text-xs font-bold text-slate-800">
+                  <p className="line-clamp-2 max-w-[110px] break-words text-[11px] font-bold leading-tight text-slate-800">
                     {englishText || 'Merry Christmas!'}
                   </p>
                   <span className="mt-1 text-[10px] font-semibold text-slate-500">
